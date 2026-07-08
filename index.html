@@ -162,7 +162,7 @@ function draw(){
         liff.sendMessages([
           {
             type: 'text',
-            text: `🔮【陰陽の御籤】を引き、結果が出ました！\n\n結果：${c.name}\nお告げ：${c.rd}`
+            text: c.name // あなたが定義したカード名データだけを送ります
           }
         ])
         .then(() => {
