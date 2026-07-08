@@ -120,7 +120,7 @@ function draw(){
   const fp=document.getElementById('flipper');
   const hint=document.getElementById('hint');
 
-  // 表面が出てたら裏に戻してからやり直し
+ // 表面が出てたら裏に戻してからやり直し
   if(flipped){
     fp.classList.remove('anim-front','flipped');
     void fp.offsetWidth;
@@ -156,16 +156,44 @@ function draw(){
       fp.style.transform='';
       fp.classList.add('flipped','anim-front');
       hint.textContent='もう一度引くには、再びボタンに触れよ';
+      
+      // ─── 【ここを追加】LINEへのメッセージ送信処理 ───
+      if (typeof liff !== 'undefined' && liff.isInClient()) {
+        liff.sendMessages([
+          {
+            type: 'text',
+            text: `🔮【陰陽の御籤】を引き、結果が出ました！\n\n結果：${c.name}\nお告げ：${c.rd}`
+          }
+        ])
+        .then(() => {
+          console.log('メッセージ送信成功');
+          // 1.5秒後に自動で画面を閉じる
+          setTimeout(() => {
+            liff.closeWindow();
+          }, 1500);
+        })
+        .catch((err) => {
+          console.error('メッセージ送信失敗', err);
+        });
+      }
+      // ────────────────────────────────────────
+
       busy=false;
     },420);
   },2500);
-}// LINE LIFFの初期化設定（ここを追加）
+}
+
+// LINE LIFFの初期化設定
 window.addEventListener('DOMContentLoaded', () => {
     liff.init({
-        liffId: "2010645155-EulYW5Eg" // ←ここに実際のLIFF IDを入れてください
+        liffId: "2010645155-EulYW5Eg"
     })
     .then(() => {
         console.log("LIFF初期化成功");
+        // LINE内であれば、メッセージ送信権限を確保するために自動ログイン
+        if (!liff.isLoggedIn()) {
+            liff.login();
+        }
     })
     .catch((err) => {
         console.error("LIFF初期化失敗", err);
